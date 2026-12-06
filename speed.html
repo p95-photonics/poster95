@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light vs. Clock: Photonic Speed Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab bench demo for poster visitors; plain words, exact numbers, every number sourced
+   IDEA: a stopwatch race between a light pulse and a clocked chip
+   PICTURE: two lanes racing in slow motion, then light streaming through our own circuit
+   COLOUR and TYPE: navy ink on white; photonics = burnt orange, electronics = slate blue; IBM Plex Sans + Mono for timers
+   LAYOUT: one column of numbered bands; each band = one control row + one visual + readouts */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1626);--band:light-dark(#f2f5fa,#121d31);--ink:light-dark(#14213a,#e6ecf6);--mute:light-dark(#566275,#9aa7bd);
+ --line:light-dark(#d9e2f0,#26344f);--navy:#1F3864;--ph:light-dark(#D9480F,#FF8A4C);--el:light-dark(#3D5A80,#8FB3E0);
+ --phs:light-dark(#fde8dd,#3a2216);--els:light-dark(#e3eaf4,#1c2a40);--grid:light-dark(#e6ebf3,#1f2c44)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.muted{color:var(--mute)}.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.ph{color:var(--ph)}.el{color:var(--el)}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--ph);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,24px)}
+.sec-h{margin-bottom:18px}.sec-h h2{font-size:clamp(26px,3.4vw,38px)}.sec-h p{margin:8px 0 0;max-width:70ch}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;line-height:1.7}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:700;line-height:1.3}
+[dir=rtl] .mono,[dir=rtl] .big,[dir=rtl] .ro b,[dir=rtl] .stats b,[dir=rtl] .hs b{direction:ltr;unicode-bidi:isolate;text-align:right}
+[dir=rtl] .btn{font-family:"IBM Plex Sans Arabic",sans-serif}
+.lang{display:inline-flex;gap:4px;margin-inline-start:auto}
+.lang button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.lang button:focus-visible{outline:3px solid #FFB085;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff}
+header .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;color:#c9d6ee}
+header .no{font-weight:700;color:#fff;background:rgba(255,255,255,.12);padding:2px 10px;border-radius:99px}
+header h1{font-size:clamp(34px,5.4vw,60px);margin:16px 0 12px;max-width:16ch}
+header h1 em{font-style:normal;color:#FFB085}
+header p{margin:0;color:#dbe4f3;max-width:62ch;font-size:17px}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:26px}
+.hs{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
+.hs b{display:block;font:700 clamp(30px,4vw,42px)/1 "IBM Plex Sans Condensed",sans-serif;color:#fff}
+.hs span{font-size:14px;color:#c9d6ee}
+</style>
+<header class="band"><div class="wrap">
+  <div class="top"><a href="./" style="color:#fff;font-weight:600;text-decoration:none" data-i18n="home">← Home</a><span class="no" data-i18n="no">Poster 95</span><span data-i18n="top">King Saud University · Electrical Engineering · Graduation Project Day, First Semester 1448</span><span class="lang" role="group" aria-label="Language / اللغة"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ar" aria-pressed="false" lang="ar">العربية</button></span></div>
+  <h1 data-i18n="h1">Light vs. the clock: how fast is <em>photonic</em> computing?</h1>
+  <p data-i18n="lead">An electronic chip does a matrix multiplication one clock tick at a time. A photonic chip does it in a single pass of light. Race them below, in slow motion.</p>
+  <div class="hero-stats">
+    <div class="hs"><b>5 ns</b><span data-i18n="hs1">one step on a 64×64 photonic chip (PACE)</span></div>
+    <div class="hs"><b>2,300 ns</b><span data-i18n="hs2">the same step on an NVIDIA A10 GPU</span></div>
+    <div class="hs"><b>≈ 460×</b><span data-i18n="hs3">faster per step (Hua et al., Nature 2025)</span></div>
+  </div>
+</div></header>
+
+<style>
+.lane{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.lane:last-of-type{border-bottom:0}
+.who b{display:block;font-size:17px}.who span{font-size:13px;color:var(--mute)}
+.track{position:relative;height:34px;background:var(--grid);border-radius:8px;overflow:hidden}
+.fill{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;border-radius:8px}
+.lane.p .fill{background:var(--ph)}.lane.e .fill{background:var(--el)}
+.flash{position:absolute;inset:0;background:var(--ph);opacity:0}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}
+.meta .mono{font-size:15px}
+.big{font:600 clamp(26px,3.6vw,38px)/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.clock{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;margin:6px 0 4px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--phs);min-height:48px}
+@media (max-width:560px){.lane{grid-template-columns:1fr}.meta{grid-column:1}}
+</style>
+<section class="band" id="race"><div class="wrap">
+  <div class="sec-h"><h2 data-i18n="race_h">1 · The race</h2><p class="muted" data-i18n="race_p">Both chips solve the same 64×64 problem (an Ising optimization, a standard benchmark). Pick what to race, then press Start.</p></div>
+  <div class="card">
+    <div class="row" role="group" aria-label="What to race" style="margin-bottom:10px">
+      <button class="btn" data-mode="step" aria-pressed="true" data-i18n="b_step">One step</button>
+      <button class="btn" data-mode="solve" aria-pressed="false" data-i18n="b_solve">Whole problem</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="go">Start</button>
+    </div>
+    <div class="clock"><div><div class="muted" style="font-size:13px" data-i18n="elapsed">Elapsed (real chip time)</div><div class="big" id="clk">0 ns</div></div><div class="muted" style="font-size:13px" id="scale"></div></div>
+    <div class="lane p"><div class="who"><b class="ph" data-i18n="ph_chip">Photonic chip</b><span data-i18n="ph_sub">PACE, 64×64</span></div>
+      <div class="track"><div class="fill" id="pf"></div><div class="flash" id="pfl"></div></div>
+      <div class="meta"><span><span data-i18n="steps">Steps done:</span> <b class="mono" id="pn">0</b></span><span id="pt" class="muted"></span></div></div>
+    <div class="lane e"><div class="who"><b class="el" data-i18n="el_chip">Electronic chip</b><span data-i18n="el_sub">NVIDIA A10 GPU</span></div>
+      <div class="track"><div class="fill" id="ef"></div></div>
+      <div class="meta"><span><span data-i18n="steps">Steps done:</span> <b class="mono" id="en">0</b></span><span id="et" class="muted"></span></div></div>
+    <div class="verdict" id="verdict" aria-live="polite">Press Start.</div>
+    <p class="src" data-i18n="src1">Measured times from Hua et al., Nature 2025: 5 ns per step for PACE and more than 2,300 ns for the GPU. To solve the problem, PACE needed 537 steps on average and the GPU 347.</p>
+  </div>
+</div></section>
+
+<style>
+.split{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.chartbox{position:relative}
+svg.chart{direction:ltr;display:block;width:100%;height:auto;overflow:visible}
+svg.chart text{font:12px "IBM Plex Sans","IBM Plex Sans Arabic",sans-serif;fill:var(--mute)}
+.ro{display:grid;gap:10px}
+.ro div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ro b{display:block;font:600 26px/1.1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.ro span{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:8px}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-inline-end:6px}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--navy);height:32px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);opacity:0;transition:opacity .12s;white-space:nowrap}
+</style>
+<section class="band" id="scale-sec" style="background:var(--band)"><div class="wrap">
+  <div class="sec-h"><h2 data-i18n="sc_h">2 · Bigger matrices</h2><p class="muted" data-i18n="sc_p">A clocked chip needs more ticks as the matrix grows. Light just travels a little further. Slide the matrix size.</p></div>
+  <div class="card">
+    <div class="split">
+      <div>
+        <div class="legend"><span><i class="sw" style="background:var(--el)"></i><span data-i18n="lg_el">Electronic: TPU-style systolic array</span></span><span><i class="sw" style="background:var(--ph)"></i><span data-i18n="lg_ph">Photonic: light through our circuit</span></span></div>
+        <div class="chartbox" id="cbox"><svg class="chart" id="chart" viewBox="0 0 560 330" role="img" aria-label="Latency against matrix size, log scale"></svg><div class="tip" id="tip"></div></div>
+        <label for="nr" style="display:block;margin-top:8px;font-weight:600"><span data-i18n="msize">Matrix size</span> <bdi dir="ltr" class="mono">N = <span id="nv">64</span> × <span id="nv2">64</span></bdi></label>
+        <input type="range" id="nr" min="4" max="256" step="4" value="64">
+      </div>
+      <div class="ro">
+        <div><span data-i18n="ro1">Electronic (systolic array, 700 MHz clock)</span><b class="el" id="r1"></b><span id="r1b"></span></div>
+        <div><span data-i18n="ro2">Photonic (one pass of light, our circuit)</span><b class="ph" id="r2"></b><span id="r2b"></span></div>
+        <div><span data-i18n="ro3">Light is faster by</span><b id="r3"></b><span data-i18n="ro3b">for one matrix-vector product</span></div>
+      </div>
+    </div>
+    <p class="src" data-i18n="src2">Electronic line: our estimate of a systolic array needing 3N − 2 clock ticks at 700 MHz, the TPU v1 clock assumed in Hua et al., Nature 2025 (Fig. 1a). Photonic line: our own estimate of the time light needs to cross our TFLN circuit (group index 2.22 from the LNOI400 design kit). Points: measured 64×64 steps from the same Nature paper, which include the electronics around each chip.</p>
+  </div>
+</div></section>
+
+<style>
+.circ{width:100%;height:auto;display:block;border-radius:12px;background:#0b1424}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:14px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stats b{display:block;font:600 22px/1.15 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+</style>
+<section class="band" id="ours"><div class="wrap">
+  <div class="sec-h"><h2 data-i18n="in_h">3 · Inside our circuit</h2><p class="muted" data-i18n="in_p">Each glowing band is one input vector. A new one enters every modulator tick, so many are inside the chip at once: the chip starts the next product before the last one comes out.</p></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <span class="muted" style="font-size:14px" data-i18n="c_lbl">Circuit</span>
+      <button class="btn" data-n="4" aria-pressed="true">4 × 4</button><button class="btn" data-n="16" aria-pressed="false">16 × 16</button><button class="btn" data-n="64" aria-pressed="false">64 × 64</button>
+      <span style="width:14px"></span>
+      <span class="muted" style="font-size:14px" data-i18n="rate_lbl">Input rate</span>
+      <button class="btn" data-f="1" aria-pressed="false" dir="ltr">1 GHz</button><button class="btn" data-f="10" aria-pressed="true" dir="ltr">10 GHz</button>
+    </div>
+    <canvas class="circ" id="cv" width="1100" height="300" aria-label="Animation of light pulses crossing the circuit"></canvas>
+    <div class="muted" style="font-size:13px;margin-top:6px" id="cvs"></div>
+    <div class="stats">
+      <div><span data-i18n="st2">Time to cross</span><b class="ph" id="s2"></b></div>
+      <div><span data-i18n="st3">Vectors inside at once</span><b id="s3"></b></div>
+      <div><span data-i18n="st4">Throughput (2N² × rate)</span><b id="s4"></b></div>
+    </div>
+    <p class="src" data-i18n="src3">Crossing times are our estimates for the circuit with full 7.5 mm phase shifters. The 10 GHz input rate is our assumption for thin-film lithium niobate modulators; PACE uses 1 GHz modulators, which gives its measured 8.19 TOPS (Hua et al., Nature 2025).</p>
+  </div>
+</div></section>
+
+<footer class="band" style="background:var(--band);font-size:14px"><div class="wrap muted" data-i18n="foot">
+  <b style="color:var(--ink)">Sources.</b> Hua et al., "An integrated large-scale photonic accelerator with ultralow latency", Nature 640, 361 (2025). Luxtelligence LNOI400 design kit (waveguide group index 2.22). Crossing times estimated from our generated LNOI400 layouts. Electronic latency curve is our estimate under the paper's stated TPU v1 assumption.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const num=n=>n.toLocaleString('en-US');
+const fmt=(ns)=>ns<1000?(ns<10?ns.toFixed(2):ns<100?ns.toFixed(1):num(Math.round(ns)))+' ns':(ns<1e6?(ns/1000).toFixed(ns<1e4?2:1)+' µs':(ns/1e6).toFixed(2)+' ms');
+const B=x=>'<bdi dir="ltr">'+x+'</bdi>';
+
+/* ---------- text in both languages ---------- */
+const S={
+en:{
+ title:'Light vs. Clock: Photonic Speed Demo',
+ home:'← Home',
+ no:'Poster 95',
+ top:'King Saud University · Electrical Engineering · Graduation Project Day, First Semester 1448',
+ h1:'Light vs. the clock: how fast is <em>photonic</em> computing?',
+ lead:'An electronic chip does a matrix multiplication one clock tick at a time. A photonic chip does it in a single pass of light. Race them below, in slow motion.',
+ hs1:'one step on a 64×64 photonic chip (PACE)',hs2:'the same step on an NVIDIA A10 GPU',hs3:'faster per step (Hua et al., Nature 2025)',
+ race_h:'1 · The race',
+ race_p:'Both chips solve the same 64×64 problem (an Ising optimization, a standard benchmark). Pick what to race, then press Start.',
+ b_step:'One step',b_solve:'Whole problem',start:'Start',racing:'Racing…',again:'Race again',
+ elapsed:'Elapsed (real chip time)',scale:x=>'Slow motion: 1 second on screen = '+x,
+ ph_chip:'Photonic chip',ph_sub:'PACE, 64×64',el_chip:'Electronic chip',el_sub:'NVIDIA A10 GPU',steps:'Steps done:',
+ pt_step:'first step done at 5 ns, then kept going',et_step:'first step done at 2,300 ns',solved:x=>'solved at '+x,
+ press:'Press Start.',
+ v_step_mid:'The photonic chip is done and already working on the next steps. The GPU is still on its first.',
+ v_step_end:'While the GPU finished <b>1</b> step, the photonic chip finished <b class="ph">460</b>.',
+ v_solve_mid:'The photonic chip has already solved the problem. The GPU is still going.',
+ v_solve_end:'Photonic: solved in <b class="ph">2.69 µs</b>. GPU: <b class="el">798 µs</b>. Even with more steps (537 vs 347), light wins by about <b>300×</b>.',
+ src1:'Measured times from Hua et al., Nature 2025: 5 ns per step for PACE and more than 2,300 ns for the GPU. To solve the problem, PACE needed 537 steps on average and the GPU 347.',
+ sc_h:'2 · Bigger matrices',
+ sc_p:'A clocked chip needs more ticks as the matrix grows. Light just travels a little further. Slide the matrix size.',
+ lg_el:'Electronic: TPU-style systolic array',lg_ph:'Photonic: light through our circuit',msize:'Matrix size',
+ ro1:'Electronic (systolic array, 700 MHz clock)',ro2:'Photonic (one pass of light, our circuit)',ro3:'Light is faster by',ro3b:'for one matrix-vector product',
+ ticks:n=>num(n)+' clock ticks',onepass:'one pass through the circuit',
+ src2:'Electronic line: our estimate of a systolic array needing 3N − 2 clock ticks at 700 MHz, the TPU v1 clock assumed in Hua et al., Nature 2025 (Fig. 1a). Photonic line: our own estimate of the time light needs to cross our TFLN circuit (group index 2.22 from the LNOI400 design kit). Points: measured 64×64 steps from the same Nature paper, which include the electronics around each chip.',
+ ax_x:'Matrix size N',ax_y:'Time for one product',c_el:'electronic',c_ph:'photonic',m_gpu:'GPU, measured',m_pace:'PACE, measured',
+ chart_aria:'Latency against matrix size, log scale',
+ in_h:'3 · Inside our circuit',
+ in_p:'Each glowing band is one input vector. A new one enters every modulator tick, so many are inside the chip at once: the chip starts the next product before the last one comes out.',
+ c_lbl:'Circuit',rate_lbl:'Input rate',
+ cvs:x=>'Slow motion: 1 second on screen = '+x+' of real time. Every UMZI column the light passes is drawn as a thin tick.',
+ st2:'Time to cross',st3:'Vectors inside at once',st4:'Throughput (2N² × rate)',
+ src3:'Crossing times are our estimates for the circuit with full 7.5 mm phase shifters. The 10 GHz input rate is our assumption for thin-film lithium niobate modulators; PACE uses 1 GHz modulators, which gives its measured 8.19 TOPS (Hua et al., Nature 2025).',
+ cv_vt:'Vᵀ mesh',cv_u:'U mesh',cv_in:'in',cv_out:'out',
+ foot:'<b style="color:var(--ink)">Sources.</b> Hua et al., "An integrated large-scale photonic accelerator with ultralow latency", Nature 640, 361 (2025). Luxtelligence LNOI400 design kit (waveguide group index 2.22). Crossing times estimated from our generated LNOI400 layouts. Electronic latency curve is our estimate under the paper\'s stated TPU v1 assumption.'
+},
+ar:{
+ title:'الضوء ضد الساعة: عرض لسرعة الحوسبة الضوئية',
+ home:'→ الرئيسية',
+ no:'ملصق رقم 95',
+ top:'جامعة الملك سعود · الهندسة الكهربائية · يوم مشاريع التخرج، الفصل الدراسي الأول 1448هـ',
+ h1:'الضوء ضد الساعة: ما مدى سرعة الحوسبة <em>الضوئية</em>؟',
+ lead:'تُجري الشريحة الإلكترونية ضرب المصفوفات خطوةً بخطوة مع كل نبضة ساعة، أما الشريحة الضوئية فتُجريه في مرور واحد للضوء. شاهد السباق بينهما بالحركة البطيئة.',
+ hs1:'خطوة واحدة على شريحة '+B('PACE')+' الضوئية بحجم 64×64',hs2:'الخطوة نفسها على معالج الرسوميات '+B('NVIDIA A10'),hs3:'أسرع في كل خطوة '+B('(Hua et al., Nature 2025)'),
+ race_h:'1 · السباق',
+ race_p:'تحل الشريحتان المسألة نفسها بحجم 64×64، وهي مسألة تحسين من نوع '+B('Ising')+' تُستخدم اختبارًا قياسيًا. اختر ما تريد مقارنته ثم اضغط «ابدأ».',
+ b_step:'خطوة واحدة',b_solve:'المسألة كاملة',start:'ابدأ',racing:'جارٍ السباق…',again:'أعد السباق',
+ elapsed:'الزمن المنقضي (زمن الشريحة الفعلي)',scale:x=>'حركة بطيئة: ثانية واحدة على الشاشة = '+B(x),
+ ph_chip:'الشريحة الضوئية',ph_sub:B('PACE')+' بحجم 64×64',el_chip:'الشريحة الإلكترونية',el_sub:'معالج الرسوميات '+B('NVIDIA A10'),steps:'الخطوات المنجزة:',
+ pt_step:'أنهت الخطوة الأولى عند '+B('5 ns')+' ثم واصلت العمل',et_step:'أنهى الخطوة الأولى عند '+B('2,300 ns'),solved:x=>'اكتمل الحل عند '+B(x),
+ press:'اضغط «ابدأ».',
+ v_step_mid:'أنهت الشريحة الضوئية خطوتها الأولى وبدأت بالخطوات التالية، بينما لا يزال معالج الرسوميات في خطوته الأولى.',
+ v_step_end:'بينما أنهى معالج الرسوميات خطوة <b>واحدة</b>، أنهت الشريحة الضوئية <b class="ph">460</b> خطوة.',
+ v_solve_mid:'حلّت الشريحة الضوئية المسألة بالفعل، ولا يزال معالج الرسوميات يعمل.',
+ v_solve_end:'الشريحة الضوئية: اكتمل الحل في <b class="ph">'+B('2.69 µs')+'</b>. معالج الرسوميات: <b class="el">'+B('798 µs')+'</b>. ورغم أن الضوء احتاج إلى خطوات أكثر (537 مقابل 347)، فإنه أسرع بنحو <b>'+B('300×')+'</b>.',
+ src1:'الأزمنة المقيسة من '+B('Hua et al., Nature 2025')+': '+B('5 ns')+' لكل خطوة في '+B('PACE')+'، وأكثر من '+B('2,300 ns')+' لمعالج الرسوميات. ولحل المسألة احتاجت '+B('PACE')+' إلى 537 خطوة في المتوسط، واحتاج معالج الرسوميات إلى 347.',
+ sc_h:'2 · مصفوفات أكبر',
+ sc_p:'كلما كبرت المصفوفة احتاجت الشريحة الإلكترونية إلى نبضات ساعة أكثر، أما الضوء فيقطع مسافة أطول قليلًا فقط. حرّك المؤشر لتغيير حجم المصفوفة.',
+ lg_el:'إلكترونية: مصفوفة انقباضية على غرار '+B('TPU'),lg_ph:'ضوئية: الضوء عبر دائرتنا',msize:'حجم المصفوفة',
+ ro1:'إلكترونية (مصفوفة انقباضية بتردد ساعة '+B('700 MHz')+')',ro2:'ضوئية (مرور واحد للضوء عبر دائرتنا)',ro3:'الضوء أسرع بمقدار',ro3b:'في عملية ضرب واحدة لمصفوفة في متجه',
+ ticks:n=>B(num(n))+' نبضة ساعة',onepass:'مرور واحد عبر الدائرة',
+ src2:'الخط الإلكتروني: تقديرنا لمصفوفة انقباضية تحتاج إلى '+B('3N − 2')+' نبضة ساعة بتردد '+B('700 MHz')+'، وهو تردد '+B('TPU v1')+' المفترض في '+B('Hua et al., Nature 2025')+' (الشكل '+B('1a')+'). الخط الضوئي: تقديرنا للزمن الذي يحتاجه الضوء لعبور دائرتنا المبنية على نيوبات الليثيوم الرقيقة (معامل الانكسار الجماعي 2.22 من حزمة التصميم '+B('LNOI400')+'). النقاط: خطوات مقيسة بحجم 64×64 من البحث نفسه، وهي تشمل الإلكترونيات المحيطة بكل شريحة.',
+ ax_x:'حجم المصفوفة N',ax_y:'زمن عملية ضرب واحدة',c_el:'إلكترونية',c_ph:'ضوئية',m_gpu:'معالج رسوميات (مقيس)',m_pace:'PACE (مقيس)',
+ chart_aria:'الزمن مقابل حجم المصفوفة، بمقياس لوغاريتمي',
+ in_h:'3 · داخل دائرتنا',
+ in_p:'كل شريط مضيء هو متجه إدخال واحد. يدخل متجه جديد مع كل نبضة من المُعدِّل، لذا توجد متجهات كثيرة داخل الشريحة في الوقت نفسه، فتبدأ الشريحة عملية الضرب التالية قبل أن تخرج نتيجة السابقة.',
+ c_lbl:'الدائرة',rate_lbl:'معدل الإدخال',
+ cvs:x=>'حركة بطيئة: ثانية واحدة على الشاشة = '+B(x)+' من الزمن الفعلي. كل عمود '+B('UMZI')+' يمر به الضوء مرسوم كخط رفيع.',
+ st2:'زمن العبور',st3:'المتجهات داخل الشريحة في آنٍ واحد',st4:'الإنتاجية ('+B('2N²')+' × معدل الإدخال)',
+ src3:'أزمنة العبور تقديرات منا للدائرة بمُزيحات طور كاملة بطول '+B('7.5 mm')+'. ومعدل الإدخال '+B('10 GHz')+' افتراض منا لمُعدِّلات نيوبات الليثيوم الرقيقة، أما '+B('PACE')+' فتستخدم مُعدِّلات بتردد '+B('1 GHz')+'، وهو ما يعطي إنتاجيتها المقيسة '+B('8.19 TOPS')+' '+B('(Hua et al., Nature 2025)')+'.',
+ cv_vt:'شبكة Vᵀ',cv_u:'شبكة U',cv_in:'الدخل',cv_out:'الخرج',
+ foot:'<b style="color:var(--ink)">المصادر.</b> '+B('Hua et al., "An integrated large-scale photonic accelerator with ultralow latency", Nature 640, 361 (2025)')+'. حزمة التصميم '+B('Luxtelligence LNOI400')+' (معامل الانكسار الجماعي للدليل الموجي 2.22). أزمنة العبور مقدّرة من تصاميمنا المولّدة على '+B('LNOI400')+'. ومنحنى الزمن الإلكتروني تقدير منا وفق افتراض '+B('TPU v1')+' الوارد في البحث.'
+}};
+let lang='en';
+try{const q=new URLSearchParams(location.search).get('lang');const st=localStorage.getItem('p95lang');lang=(q==='ar'||q==='en')?q:(st==='ar'?'ar':'en');}catch(e){}
+const T=k=>S[lang][k];
+
+/* ---------- 1. race ---------- */
+const P_STEP=5,G_STEP=2300,P_IT=537,G_IT=347;
+const MODES={step:{dur:8000,total:G_STEP},solve:{dur:12000,total:G_IT*G_STEP}};
+let mode='step',raf=0,t0=0,state='idle',tNow=0;
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));reset();}));
+function goLabel(){$('go').textContent=T(state==='idle'?'start':state==='run'?'racing':'again');}
+function reset(){cancelAnimationFrame(raf);state='idle';tNow=0;goLabel();draw(0);verdict(0);
+  const m=MODES[mode];$('scale').innerHTML=T('scale')(fmt(m.total/(m.dur/1000)));}
+function draw(t){ // t = simulated ns
+  tNow=t;const m=MODES[mode];$('clk').textContent=fmt(t);
+  if(mode==='step'){
+    const pn=Math.floor(t/P_STEP);$('pn').textContent=num(pn);
+    $('pf').style.width=(pn>=1?100:(t/P_STEP*100))+'%';
+    $('pfl').style.opacity=(t>0&&t<m.total)?(0.35+0.35*((pn%2))):0;
+    $('pt').innerHTML=t>=P_STEP?T('pt_step'):'';
+    $('en').textContent=t>=G_STEP?'1':'0';$('ef').style.width=Math.min(100,t/G_STEP*100)+'%';
+    $('et').innerHTML=t>=G_STEP?T('et_step'):'';
+  }else{
+    const pT=P_IT*P_STEP;const pn=Math.min(P_IT,Math.floor(t/P_STEP));
+    $('pn').textContent=num(pn)+' / '+P_IT;$('pf').style.width=Math.min(100,t/pT*100)+'%';$('pfl').style.opacity=0;
+    $('pt').innerHTML=t>=pT?T('solved')(fmt(pT)):'';
+    const gT=G_IT*G_STEP;const gn=Math.min(G_IT,Math.floor(t/G_STEP));
+    $('en').textContent=gn+' / '+G_IT;$('ef').style.width=Math.min(100,t/gT*100)+'%';
+    $('et').innerHTML=t>=gT?T('solved')(fmt(gT)):'';
+  }
+}
+function verdict(t){
+  let k='press';
+  if(mode==='step'){if(t>=G_STEP)k='v_step_end';else if(t>=P_STEP)k='v_step_mid';}
+  else{if(t>=G_IT*G_STEP)k='v_solve_end';else if(t>=P_IT*P_STEP)k='v_solve_mid';}
+  if(state==='idle'&&t===0)k='press';
+  if($('verdict').dataset.k!==k){$('verdict').dataset.k=k;$('verdict').innerHTML=T(k);}
+}
+function tick(now){const m=MODES[mode];const t=Math.min(m.total,(now-t0)/m.dur*m.total);draw(t);verdict(t);
+  if(t<m.total)raf=requestAnimationFrame(tick);else{state='done';goLabel();}}
+$('go').addEventListener('click',()=>{reset();const m=MODES[mode];
+  if(RM){state='done';draw(m.total);verdict(m.total);goLabel();return;}
+  state='run';goLabel();t0=performance.now();raf=requestAnimationFrame(tick);});
+
+/* ---------- 2. scaling chart ---------- */
+const C=299.792458,NG=2.22,V=C/NG; // mm per ns
+const Lmm=N=>2*N*16.3+8.9, tPh=N=>Lmm(N)/V, tEl=N=>(3*N-2)/0.7;
+const svg=$('chart'),W=560,H=330,ml=74,mr=18,mt=14,mb=42,pw=W-ml-mr,ph=H-mt-mb;
+const xs=N=>ml+(N-4)/(256-4)*pw, ymin=Math.log10(0.5),ymax=Math.log10(3000), ys=v=>mt+(1-(Math.log10(v)-ymin)/(ymax-ymin))*ph;
+const NS='http://www.w3.org/2000/svg';const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+let cross,d1,d2,curN=64;
+function buildChart(){
+  svg.replaceChildren();svg.setAttribute('aria-label',T('chart_aria'));
+  [1,10,100,1000].forEach(v=>{el('line',{x1:ml,x2:W-mr,y1:ys(v),y2:ys(v),stroke:'var(--grid)'});const t=el('text',{x:ml-8,y:ys(v)+4,'text-anchor':'end'});t.textContent=v>=1000?'1 µs':v+' ns';});
+  [4,64,128,192,256].forEach(n=>{const t=el('text',{x:xs(n),y:H-mb+18,'text-anchor':'middle'});t.textContent=n;});
+  el('text',{x:ml+pw/2,y:H-6,'text-anchor':'middle'}).textContent=T('ax_x');
+  el('text',{x:10,y:mt+ph/2,'text-anchor':'middle',transform:`rotate(-90 10 ${mt+ph/2})`}).textContent=T('ax_y');
+  const path=f=>{let d='';for(let n=4;n<=256;n+=2)d+=(n===4?'M':'L')+xs(n).toFixed(1)+' '+ys(f(n)).toFixed(1);return d;};
+  el('path',{d:path(tEl),fill:'none',stroke:'var(--el)','stroke-width':2.5});
+  el('path',{d:path(tPh),fill:'none',stroke:'var(--ph)','stroke-width':2.5});
+  el('text',{x:xs(150),y:ys(tEl(150))-10,'text-anchor':'middle',style:'fill:var(--el);font-weight:600'}).textContent=T('c_el');
+  el('text',{x:xs(150),y:ys(tPh(150))+20,'text-anchor':'middle',style:'fill:var(--ph);font-weight:600'}).textContent=T('c_ph');
+  el('circle',{cx:xs(64),cy:ys(2300),r:6,fill:'var(--el)',stroke:'var(--bg)','stroke-width':2});
+  el('text',{x:xs(64)+10,y:ys(2300)+4}).textContent=T('m_gpu');
+  el('circle',{cx:xs(64),cy:ys(5),r:6,fill:'var(--ph)',stroke:'var(--bg)','stroke-width':2});
+  el('text',{x:xs(64)+10,y:ys(5)+16}).textContent=T('m_pace');
+  cross=el('line',{y1:mt,y2:H-mb,stroke:'var(--ink)','stroke-opacity':.35,'stroke-dasharray':'4 4'});
+  d1=el('circle',{r:5,fill:'var(--el)',stroke:'var(--bg)','stroke-width':2});d2=el('circle',{r:5,fill:'var(--ph)',stroke:'var(--bg)','stroke-width':2});
+  setN(curN);
+}
+function setN(N){N=Math.max(4,Math.min(256,Math.round(N)));curN=N;$('nr').value=N;$('nv').textContent=N;$('nv2').textContent=N;
+  const a=tEl(N),b=tPh(N);cross.setAttribute('x1',xs(N));cross.setAttribute('x2',xs(N));
+  d1.setAttribute('cx',xs(N));d1.setAttribute('cy',ys(a));d2.setAttribute('cx',xs(N));d2.setAttribute('cy',ys(b));
+  $('r1').textContent=fmt(a);$('r1b').innerHTML=T('ticks')(3*N-2);
+  $('r2').textContent=fmt(b);$('r2b').textContent=T('onepass');
+  $('r3').textContent=Math.round(a/b)+'×';return N;}
+$('nr').addEventListener('input',e=>setN(+e.target.value));
+const box=$('cbox'),tip=$('tip');
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;if(x<ml||x>W-mr){tip.style.opacity=0;return;}
+  const N=setN(4+(x-ml)/pw*252);tip.innerHTML=`<b>${B('N = '+N)}</b><br><span class="el">${T('c_el')} ${B(fmt(tEl(N)))}</span><br><span class="ph">${T('c_ph')} ${B(fmt(tPh(N)))}</span>`;
+  const bx=box.getBoundingClientRect();let lx=e.clientX-bx.left+14;if(lx>bx.width-170)lx-=190;tip.style.left=lx+'px';tip.style.top=(e.clientY-bx.top-20)+'px';tip.style.opacity=1;});
+svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* ---------- 3. circuit animation ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let N=4,F=10,last=0,phase=0;
+const ORANGE='#FF8A4C';
+function seg(sel,attr,fn){document.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(+b.dataset[attr]);upd();}));}
+seg('[data-n]','n',v=>N=v);seg('[data-f]','f',v=>F=v);
+const CROSS_S=6; // screen seconds to cross
+function upd(){const t=tPh(N);$('s2').textContent=fmt(t);
+  $('s3').textContent=num(Math.max(1,Math.round(t*F)));const tops=2*N*N*F*1e9/1e12;$('s4').textContent=(tops<1?tops.toFixed(2):tops<10?tops.toFixed(1):Math.round(tops))+' TOPS';
+  $('cvs').innerHTML=T('cvs')(fmt(t/CROSS_S));if(RM)render(0);}
+function render(dt){
+  const w=cv.width,h=cv.height,x0=70,x1=w-70,y0=40,y1=h-40;cx.clearRect(0,0,w,h);
+  const cols=2*N;const lanes=Math.min(N,32);
+  cx.strokeStyle='rgba(180,200,235,.35)';cx.lineWidth=N>16?1:2;
+  for(let i=0;i<lanes;i++){const y=y0+(lanes===1?0:i*(y1-y0)/(lanes-1));cx.beginPath();cx.moveTo(x0,y);cx.lineTo(x1,y);cx.stroke();}
+  const L=Lmm(N),xc=mm=>x0+mm/L*(x1-x0);
+  cx.fillStyle=N>16?'rgba(143,179,224,.10)':'rgba(143,179,224,.25)';
+  for(let c=0;c<cols;c++){const mm=(c<N?c*16.3:N*16.3+8.9+(c-N)*16.3)+8.15;cx.fillRect(xc(mm)-1,y0-8,2,y1-y0+16);}
+  cx.fillStyle='rgba(22,160,133,.5)';cx.fillRect(xc(N*16.3),y0-12,Math.max(3,xc(N*16.3+8.9)-xc(N*16.3)),y1-y0+24);
+  cx.font=lang==='ar'?'600 16px "IBM Plex Sans Arabic", sans-serif':'600 15px "IBM Plex Sans", sans-serif';cx.fillStyle='rgba(220,230,245,.85)';cx.textAlign='center';
+  cx.fillText(T('cv_vt'),xc(N*16.3/2),y0-18);cx.fillText('Σ',xc(N*16.3+4.45),y0-18);cx.fillText(T('cv_u'),xc(N*16.3+8.9+N*16.3/2),y0-18);
+  cx.fillText(T('cv_in'),x0/2,h/2+5);cx.fillText(T('cv_out'),w-x0/2,h/2+5);
+  const tCross=tPh(N),gap=1/F; // ns
+  phase=(phase+dt/1000*(tCross/CROSS_S))%gap;
+  const n=Math.ceil(tCross/gap)+1;
+  for(let k=0;k<n;k++){const age=phase+k*gap;if(age>tCross)continue;const x=x0+age/tCross*(x1-x0);
+    const hw=Math.max(1.5,Math.min(7,gap/tCross*(x1-x0)*0.22));
+    const g=cx.createLinearGradient(x-hw,0,x+hw,0);g.addColorStop(0,'rgba(255,138,76,0)');g.addColorStop(.5,ORANGE);g.addColorStop(1,'rgba(255,138,76,0)');
+    cx.fillStyle=g;cx.fillRect(x-hw,y0-6,2*hw,y1-y0+12);}
+}
+function loop(now){const dt=last?Math.min(64,now-last):16;last=now;render(dt);requestAnimationFrame(loop);}
+
+/* ---------- language switch ---------- */
+function applyLang(l){
+  lang=l;const r=document.documentElement;r.lang=l;r.dir=l==='ar'?'rtl':'ltr';document.title=T('title');
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.innerHTML=T(e.dataset.i18n);});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  try{localStorage.setItem('p95lang',l);}catch(e){}
+  goLabel();$('scale').innerHTML=T('scale')(fmt(MODES[mode].total/(MODES[mode].dur/1000)));
+  draw(tNow);$('verdict').dataset.k='';verdict(state==='idle'?0:tNow);
+  buildChart();upd();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
+
+reset();applyLang(lang);
+if(RM){phase=0.05;render(0);}else requestAnimationFrame(loop);
+}
+</script>
+
+</body>
+</html>
