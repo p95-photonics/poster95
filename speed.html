@@ -59,7 +59,7 @@ header p{margin:0;color:#dbe4f3;max-width:62ch;font-size:17px}
 <header class="band"><div class="wrap">
   <div class="top"><a href="./" style="color:#fff;font-weight:600;text-decoration:none" data-i18n="home">← Home</a><span class="no" data-i18n="no">Poster 95</span><span data-i18n="top">King Saud University · Electrical Engineering · Graduation Project Day, First Semester 1448</span><span class="lang" role="group" aria-label="Language / اللغة"><button data-lang="en" aria-pressed="true" lang="en">English</button><button data-lang="ar" aria-pressed="false" lang="ar">العربية</button></span></div>
   <h1 data-i18n="h1">Light vs. the clock: how fast is <em>photonic</em> computing?</h1>
-  <p data-i18n="lead">An electronic chip does a matrix multiplication one clock tick at a time. A photonic chip does it in a single pass of light. Race them below, in slow motion.</p>
+  <p data-i18n="lead">An electronic chip spreads a matrix multiplication over many clock ticks. A photonic chip does it in a single pass of light. Race them below, in slow motion.</p>
   <div class="hero-stats">
     <div class="hs"><b>5 ns</b><span data-i18n="hs1">one step on a 64×64 photonic chip (PACE)</span></div>
     <div class="hs"><b>2,300 ns</b><span data-i18n="hs2">the same step on an NVIDIA A10 GPU</span></div>
@@ -83,7 +83,7 @@ header p{margin:0;color:#dbe4f3;max-width:62ch;font-size:17px}
 @media (max-width:560px){.lane{grid-template-columns:1fr}.meta{grid-column:1}}
 </style>
 <section class="band" id="race"><div class="wrap">
-  <div class="sec-h"><h2 data-i18n="race_h">1 · The race</h2><p class="muted" data-i18n="race_p">Both chips solve the same 64×64 problem (an Ising optimization, a standard benchmark). Pick what to race, then press Start.</p></div>
+  <div class="sec-h"><h2 data-i18n="race_h">1 · The race</h2><p class="muted" data-i18n="race_p">Both chips solve the same 64×64 problem (an Ising optimization problem). Pick what to race, then press Start.</p></div>
   <div class="card">
     <div class="row" role="group" aria-label="What to race" style="margin-bottom:10px">
       <button class="btn" data-mode="step" aria-pressed="true" data-i18n="b_step">One step</button>
@@ -185,10 +185,10 @@ en:{
  no:'Poster 95',
  top:'King Saud University · Electrical Engineering · Graduation Project Day, First Semester 1448',
  h1:'Light vs. the clock: how fast is <em>photonic</em> computing?',
- lead:'An electronic chip does a matrix multiplication one clock tick at a time. A photonic chip does it in a single pass of light. Race them below, in slow motion.',
+ lead:'An electronic chip spreads a matrix multiplication over many clock ticks. A photonic chip does it in a single pass of light. Race them below, in slow motion.',
  hs1:'one step on a 64×64 photonic chip (PACE)',hs2:'the same step on an NVIDIA A10 GPU',hs3:'faster per step (Hua et al., Nature 2025)',
  race_h:'1 · The race',
- race_p:'Both chips solve the same 64×64 problem (an Ising optimization, a standard benchmark). Pick what to race, then press Start.',
+ race_p:'Both chips solve the same 64×64 problem (an Ising optimization problem). Pick what to race, then press Start.',
  b_step:'One step',b_solve:'Whole problem',start:'Start',racing:'Racing…',again:'Race again',
  elapsed:'Elapsed (real chip time)',scale:x=>'Slow motion: 1 second on screen = '+x,
  ph_chip:'Photonic chip',ph_sub:'PACE, 64×64',el_chip:'Electronic chip',el_sub:'NVIDIA A10 GPU',steps:'Steps done:',
@@ -222,10 +222,10 @@ ar:{
  no:'ملصق رقم 95',
  top:'جامعة الملك سعود · الهندسة الكهربائية · يوم مشاريع التخرج، الفصل الدراسي الأول 1448هـ',
  h1:'الضوء ضد الساعة: ما مدى سرعة الحوسبة <em>الضوئية</em>؟',
- lead:'تُجري الشريحة الإلكترونية ضرب المصفوفات خطوةً بخطوة مع كل نبضة ساعة، أما الشريحة الضوئية فتُجريه في مرور واحد للضوء. شاهد السباق بينهما بالحركة البطيئة.',
+ lead:'تُجري الشريحة الإلكترونية ضرب المصفوفات على مدى نبضات ساعة كثيرة، أما الشريحة الضوئية فتُجريه في مرور واحد للضوء. شاهد السباق بينهما بالحركة البطيئة.',
  hs1:'خطوة واحدة على شريحة '+B('PACE')+' الضوئية بحجم 64×64',hs2:'الخطوة نفسها على معالج الرسوميات '+B('NVIDIA A10'),hs3:'أسرع في كل خطوة '+B('(Hua et al., Nature 2025)'),
  race_h:'1 · السباق',
- race_p:'تحل الشريحتان المسألة نفسها بحجم 64×64، وهي مسألة تحسين من نوع '+B('Ising')+' تُستخدم اختبارًا قياسيًا. اختر ما تريد مقارنته ثم اضغط «ابدأ».',
+ race_p:'تحل الشريحتان المسألة نفسها بحجم 64×64، وهي مسألة تحسين من نوع '+B('Ising')+'. اختر ما تريد مقارنته ثم اضغط «ابدأ».',
  b_step:'خطوة واحدة',b_solve:'المسألة كاملة',start:'ابدأ',racing:'جارٍ السباق…',again:'أعد السباق',
  elapsed:'الزمن المنقضي (زمن الشريحة الفعلي)',scale:x=>'حركة بطيئة: ثانية واحدة على الشاشة = '+B(x),
  ph_chip:'الشريحة الضوئية',ph_sub:B('PACE')+' بحجم 64×64',el_chip:'الشريحة الإلكترونية',el_sub:'معالج الرسوميات '+B('NVIDIA A10'),steps:'الخطوات المنجزة:',
@@ -298,7 +298,8 @@ $('go').addEventListener('click',()=>{reset();const m=MODES[mode];
 
 /* ---------- 2. scaling chart ---------- */
 const C=299.792458,NG=2.22,V=C/NG; // mm per ns
-const Lmm=N=>2*N*16.3+8.9, tPh=N=>Lmm(N)/V, tEl=N=>(3*N-2)/0.7;
+const PITCH=16.466,SIG=9.765; // mm per mesh column and for the Σ column, fitted to our generated layouts with 7.5 mm phase shifters
+const Lmm=N=>2*N*PITCH+SIG, tPh=N=>Lmm(N)/V, tEl=N=>(3*N-2)/0.7;
 const svg=$('chart'),W=560,H=330,ml=74,mr=18,mt=14,mb=42,pw=W-ml-mr,ph=H-mt-mb;
 const xs=N=>ml+(N-4)/(256-4)*pw, ymin=Math.log10(0.5),ymax=Math.log10(3000), ys=v=>mt+(1-(Math.log10(v)-ymin)/(ymax-ymin))*ph;
 const NS='http://www.w3.org/2000/svg';const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
@@ -351,10 +352,10 @@ function render(dt){
   for(let i=0;i<lanes;i++){const y=y0+(lanes===1?0:i*(y1-y0)/(lanes-1));cx.beginPath();cx.moveTo(x0,y);cx.lineTo(x1,y);cx.stroke();}
   const L=Lmm(N),xc=mm=>x0+mm/L*(x1-x0);
   cx.fillStyle=N>16?'rgba(143,179,224,.10)':'rgba(143,179,224,.25)';
-  for(let c=0;c<cols;c++){const mm=(c<N?c*16.3:N*16.3+8.9+(c-N)*16.3)+8.15;cx.fillRect(xc(mm)-1,y0-8,2,y1-y0+16);}
-  cx.fillStyle='rgba(22,160,133,.5)';cx.fillRect(xc(N*16.3),y0-12,Math.max(3,xc(N*16.3+8.9)-xc(N*16.3)),y1-y0+24);
+  for(let c=0;c<cols;c++){const mm=(c<N?c*PITCH:N*PITCH+SIG+(c-N)*PITCH)+PITCH/2;cx.fillRect(xc(mm)-1,y0-8,2,y1-y0+16);}
+  cx.fillStyle='rgba(22,160,133,.5)';cx.fillRect(xc(N*PITCH),y0-12,Math.max(3,xc(N*PITCH+SIG)-xc(N*PITCH)),y1-y0+24);
   cx.font=lang==='ar'?'600 16px "IBM Plex Sans Arabic", sans-serif':'600 15px "IBM Plex Sans", sans-serif';cx.fillStyle='rgba(220,230,245,.85)';cx.textAlign='center';
-  cx.fillText(T('cv_vt'),xc(N*16.3/2),y0-18);cx.fillText('Σ',xc(N*16.3+4.45),y0-18);cx.fillText(T('cv_u'),xc(N*16.3+8.9+N*16.3/2),y0-18);
+  cx.fillText(T('cv_vt'),xc(N*PITCH/2),y0-18);cx.fillText('Σ',xc(N*PITCH+SIG/2),y0-18);cx.fillText(T('cv_u'),xc(N*PITCH+SIG+N*PITCH/2),y0-18);
   cx.fillText(T('cv_in'),x0/2,h/2+5);cx.fillText(T('cv_out'),w-x0/2,h/2+5);
   const tCross=tPh(N),gap=1/F; // ns
   phase=(phase+dt/1000*(tCross/CROSS_S))%gap;
